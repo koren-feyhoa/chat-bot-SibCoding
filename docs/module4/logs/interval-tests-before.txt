@@ -1,0 +1,163 @@
+............F.FFFFFFFFFFF.....                                           [100%]
+================================== FAILURES ===================================
+_________________ test_last_fraction_of_all_day_event_is_busy _________________
+tests\test_booking_intervals.py:72: in test_last_fraction_of_all_day_event_is_busy
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 23, 59, 59, 500000, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 2, 0, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 23, 59, 59, 500000, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T23:59:59.500000+07:00')
+E    +    and   datetime.datetime(2026, 12, 2, 0, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-02T00:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T23:59:59.500000+07:00 - 2026-12-03T00:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: 2026-11-30 17:00:00+00:00, ev_end_utc: 2026-12-01 16:59:59+00:00, req_start_utc: 2026-12-01 16:59:59.500000+00:00, req_end_utc: 2026-12-01 17:00:00+00:00
+_________________________ test_second_page_is_checked _________________________
+tests\test_booking_intervals.py:90: in test_second_page_is_checked
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 0 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+____________ test_nonblocking_event_does_not_reserve_time[marker0] ____________
+tests\test_booking_intervals.py:100: in test_nonblocking_event_does_not_reserve_time
+    assert bot_utils.is_time_available(
+E   AssertionError: assert False
+E    +  where False = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: 2026-12-01 03:00:00+00:00, ev_end_utc: 2026-12-01 04:00:00+00:00, req_start_utc: 2026-12-01 03:00:00+00:00, req_end_utc: 2026-12-01 04:00:00+00:00
+[is_time_available] Overlap found: 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00 overlaps with 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00
+____________ test_nonblocking_event_does_not_reserve_time[marker1] ____________
+tests\test_booking_intervals.py:100: in test_nonblocking_event_does_not_reserve_time
+    assert bot_utils.is_time_available(
+E   AssertionError: assert False
+E    +  where False = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: 2026-12-01 03:00:00+00:00, ev_end_utc: 2026-12-01 04:00:00+00:00, req_start_utc: 2026-12-01 03:00:00+00:00, req_end_utc: 2026-12-01 04:00:00+00:00
+[is_time_available] Overlap found: 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00 overlaps with 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00
+___________ test_unreadable_event_cannot_prove_availability[event0] ___________
+tests\test_booking_intervals.py:113: in test_unreadable_event_cannot_prove_availability
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+------------------------------ Captured log call ------------------------------
+WARNING  root:bot_utils.py:56 �� ������� ��������� ������� ���������: {} ('start')
+___________ test_unreadable_event_cannot_prove_availability[event1] ___________
+tests\test_booking_intervals.py:113: in test_unreadable_event_cannot_prove_availability
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: None, ev_end_utc: None, req_start_utc: 2026-12-01 03:00:00+00:00, req_end_utc: 2026-12-01 04:00:00+00:00
+___________ test_unreadable_event_cannot_prove_availability[event2] ___________
+tests\test_booking_intervals.py:113: in test_unreadable_event_cannot_prove_availability
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+------------------------------ Captured log call ------------------------------
+WARNING  root:bot_utils.py:56 �� ������� ��������� ������� ���������: {'start': {'dateTime': 'invalid'}, 'end': {'dateTime': '2026-12-01T11:00:00+07:00'}} (Invalid isoformat string: 'invalid')
+___________ test_unreadable_event_cannot_prove_availability[event3] ___________
+tests\test_booking_intervals.py:116: in test_unreadable_event_cannot_prove_availability
+    assert "������" in caplog.text.lower()
+E   AssertionError: assert '������' in ''
+E    +  where '' = <built-in method lower of str object at 0x00007FFBD1EB26E0>()
+E    +    where <built-in method lower of str object at 0x00007FFBD1EB26E0> = ''.lower
+E    +      where '' = <_pytest.logging.LogCaptureFixture object at 0x000001E070320450>.text
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: 2026-12-01 03:00:00+00:00, ev_end_utc: 2026-12-01 04:00:00+00:00, req_start_utc: 2026-12-01 03:00:00+00:00, req_end_utc: 2026-12-01 04:00:00+00:00
+[is_time_available] Overlap found: 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00 overlaps with 2026-12-01 03:00:00+00:00 - 2026-12-01 04:00:00+00:00
+___________ test_unreadable_event_cannot_prove_availability[event4] ___________
+tests\test_booking_intervals.py:113: in test_unreadable_event_cannot_prove_availability
+    assert not bot_utils.is_time_available(
+E   AssertionError: assert not True
+E    +  where True = <function is_time_available at 0x000001E06D956480>(datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))), datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))))
+E    +    where <function is_time_available at 0x000001E06D956480> = bot_utils.is_time_available
+E    +    and   datetime.datetime(2026, 12, 1, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T10:00:00+07:00')
+E    +    and   datetime.datetime(2026, 12, 1, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=25200))) = timestamp('2026-12-01T11:00:00+07:00')
+---------------------------- Captured stdout call -----------------------------
+[is_time_available] Found 1 events in Google Calendar for 2026-11-30T10:00:00+07:00 - 2026-12-02T11:00:00+07:00
+[is_time_available] ��������� �������: Event: , ev_start_utc: 2026-12-01 04:00:00+00:00, ev_end_utc: 2026-12-01 03:00:00+00:00, req_start_utc: 2026-12-01 03:00:00+00:00, req_end_utc: 2026-12-01 04:00:00+00:00
+_ test_invalid_request_rejected_before_calendar_call[2026-12-01T11:00:00+07:00-2026-12-01T10:00:00+07:00] _
+tests\test_booking_intervals.py:128: in test_invalid_request_rejected_before_calendar_call
+    bot_utils.is_time_available(timestamp(start), timestamp(end))
+classroom_bot\bot_utils.py:13: in is_time_available
+    service = get_calendar_service()
+              ^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1108: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1112: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1167: in _execute_mock_call
+    raise effect
+E   AssertionError: Calendar must not be called
+_ test_invalid_request_rejected_before_calendar_call[2026-12-01T10:00:00+07:00-2026-12-01T10:00:00+07:00] _
+tests\test_booking_intervals.py:128: in test_invalid_request_rejected_before_calendar_call
+    bot_utils.is_time_available(timestamp(start), timestamp(end))
+classroom_bot\bot_utils.py:13: in is_time_available
+    service = get_calendar_service()
+              ^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1108: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1112: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1167: in _execute_mock_call
+    raise effect
+E   AssertionError: Calendar must not be called
+_ test_invalid_request_rejected_before_calendar_call[2026-12-01T10:00:00-2026-12-01T11:00:00] _
+tests\test_booking_intervals.py:128: in test_invalid_request_rejected_before_calendar_call
+    bot_utils.is_time_available(timestamp(start), timestamp(end))
+classroom_bot\bot_utils.py:13: in is_time_available
+    service = get_calendar_service()
+              ^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1108: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1112: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Program Files\Python\Python 3.11.0\Lib\unittest\mock.py:1167: in _execute_mock_call
+    raise effect
+E   AssertionError: Calendar must not be called
+=========================== short test summary info ===========================
+FAILED tests/test_booking_intervals.py::test_last_fraction_of_all_day_event_is_busy
+FAILED tests/test_booking_intervals.py::test_second_page_is_checked - Asserti...
+FAILED tests/test_booking_intervals.py::test_nonblocking_event_does_not_reserve_time[marker0]
+FAILED tests/test_booking_intervals.py::test_nonblocking_event_does_not_reserve_time[marker1]
+FAILED tests/test_booking_intervals.py::test_unreadable_event_cannot_prove_availability[event0]
+FAILED tests/test_booking_intervals.py::test_unreadable_event_cannot_prove_availability[event1]
+FAILED tests/test_booking_intervals.py::test_unreadable_event_cannot_prove_availability[event2]
+FAILED tests/test_booking_intervals.py::test_unreadable_event_cannot_prove_availability[event3]
+FAILED tests/test_booking_intervals.py::test_unreadable_event_cannot_prove_availability[event4]
+FAILED tests/test_booking_intervals.py::test_invalid_request_rejected_before_calendar_call[2026-12-01T11:00:00+07:00-2026-12-01T10:00:00+07:00]
+FAILED tests/test_booking_intervals.py::test_invalid_request_rejected_before_calendar_call[2026-12-01T10:00:00+07:00-2026-12-01T10:00:00+07:00]
+FAILED tests/test_booking_intervals.py::test_invalid_request_rejected_before_calendar_call[2026-12-01T10:00:00-2026-12-01T11:00:00]
+12 failed, 18 passed in 1.96s

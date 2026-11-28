@@ -1,0 +1,58 @@
+def get_calendar_service():
+    logger.info('Starting Google Calendar authentication')
+    logger.info(f'Current working directory: {os.getcwd()}')
+    creds = None
+
+    try:
+        if not os.path.exists('credentials.json'):
+            logger.error('credentials.json not found')
+            raise FileNotFoundError('credentials.json not found')
+
+        if os.path.exists('token.pickle'):
+            logger.info('Found existing token.pickle')
+            try:
+                with open('token.pickle', 'rb') as token:
+                    creds = pickle.load(token)
+                logger.info('Successfully loaded credentials from token.pickle')
+            except Exception as e:
+                logger.error(f'Error loading token.pickle: {str(e)}')
+                creds = None
+                if os.path.exists('token.pickle'):
+                    os.remove('token.pickle')
+                    logger.info('Removed invalid token.pickle')
+        else:
+            logger.info('No token.pickle found')
+
+        if not creds or not creds.valid:
+            logger.info('Need to get new credentials')
+            if creds and creds.expired and creds.refresh_token:
+                logger.info('Refreshing expired credentials')
+                creds.refresh(Request())
+            else:
+                logger.info('Starting new authentication flow')
+                flow = InstalledAppFlow.from_client_secrets_file('credentials.json', SCOPES)
+                creds = flow.run_local_server(port=0)
+                logger.info('Successfully completed authentication flow')
+
+            try:
+                with open('token.pickle', 'wb') as token:
+                    pickle.dump(creds, token)
+                logger.info('Successfully saved new credentials to token.pickle')
+            except Exception as e:
+                logger.error(f'Error saving token.pickle: {str(e)}')
+
+        logger.info('Building Google Calendar service')
+        service = build('calendar', 'v3', credentials=creds)
+
+        calendar_id = os.getenv('GOOGLE_CALENDAR_ID')
+        service.calendars().get(calendarId=calendar_id).execute()
+        logger.info('Successfully tested Google Calendar service')
+
+        return service
+
+    except Exception as e:
+        logger.error(f'Error in Google Calendar setup: {str(e)}')
+        if os.path.exists('token.pickle'):
+            os.remove('token.pickle')
+            logger.info('Removed token.pickle due to error')
+        raise
