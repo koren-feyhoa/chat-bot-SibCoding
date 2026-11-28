@@ -1,0 +1,19 @@
+.................................................                        [100%]
+- generated xml file: D:\Projects_PyCharm\chat-bot-SibCoding\docs\module4\logs\pytest.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.0-final-0 _______________
+
+Name                                     Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------
+classroom_bot\admin_cancel_callback.py      59     41     12      1    30%   26-99
+classroom_bot\admin_logger.py               29     23      8      0    16%   9-24, 28-47, 52-55
+classroom_bot\bot.py                      1119    959    266      7    13%   56-80, 84-97, 133-134, 138-140, 144-164, 169-203, 207-217, 221-222, 229-251, 256-276, 281, 293-295, 300-318, 337->exit, 341-349, 354-355, 370-377, 409-410, 414-419, 423-447, 451-577, 581-695, 700-795, 801-823, 829-870, 876-966, 970-971, 976-1090, 1095-1101, 1106-1111, 1135-1155, 1159-1222, 1226-1259, 1266-1410, 1417-1486, 1491-1567, 1572-1650, 1657-1675, 1679-1742, 1746-1765, 1772-1774, 1778-1976, 1981-2023, 2066, 2082-2086, 2090-2092, 2096-2175, 2179
+classroom_bot\bot_utils.py                  61      0     26      0   100%
+classroom_bot\calendar_auth.py              25      0      8      0   100%
+classroom_bot\max_bot.py                   134    134     20      0     0%   1-264
+classroom_bot\max_notifier.py               29     29      4      0     0%   1-43
+------------------------------------------------------------------------------------
+TOTAL                                     1456   1186    344      8    18%
+Coverage HTML written to dir docs/module4/coverage_html
+Coverage JSON written to file docs/module4/logs/coverage.json
+49 passed in 2.53s

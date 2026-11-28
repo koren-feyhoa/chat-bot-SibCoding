@@ -1,0 +1,29 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["classroom_bot"]
+
+[tool.coverage.run]
+branch = true
+source = ["classroom_bot"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.coverage.html]
+directory = "docs/module4/coverage_html"
+
+[tool.coverage.json]
+output = "docs/module4/logs/coverage.json"

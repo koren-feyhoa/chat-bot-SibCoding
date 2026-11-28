@@ -1,0 +1,86 @@
+classroom_bot\admin_cancel_callback.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\admin_cancel_callback.py:4:8: F401 [*] `datetime` imported but unused
+classroom_bot\admin_cancel_callback.py:5:39: F401 [*] `bot.pending_bookings` imported but unused
+classroom_bot\admin_cancel_callback.py:5:57: F401 [*] `bot.save_pending_bookings` imported but unused
+classroom_bot\admin_cancel_callback.py:5:80: F401 [*] `bot.get_admin_keyboard` imported but unused
+classroom_bot\admin_cancel_callback.py:38:9: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\admin_cancel_callback.py:63:17: E722 Do not use bare `except`
+classroom_bot\admin_cancel_callback.py:78:15: F541 [*] f-string without any placeholders
+classroom_bot\admin_logger.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\admin_logger.py:3:22: F401 [*] `datetime.datetime` imported but unused
+classroom_bot\admin_logger.py:4:8: F401 [*] `pytz` imported but unused
+classroom_bot\admin_logger.py:5:20: F401 [*] `typing.Optional` imported but unused
+classroom_bot\bot.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:21:1: E402 Module level import not at top of file
+classroom_bot\bot.py:21:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:22:1: E402 Module level import not at top of file
+classroom_bot\bot.py:23:1: E402 Module level import not at top of file
+classroom_bot\bot.py:24:1: E402 Module level import not at top of file
+classroom_bot\bot.py:27:1: E402 Module level import not at top of file
+classroom_bot\bot.py:27:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:28:1: E402 Module level import not at top of file
+classroom_bot\bot.py:29:1: E402 Module level import not at top of file
+classroom_bot\bot.py:30:1: E402 Module level import not at top of file
+classroom_bot\bot.py:30:26: F401 [*] `typing.List` imported but unused
+classroom_bot\bot.py:31:1: E402 Module level import not at top of file
+classroom_bot\bot.py:32:1: E402 Module level import not at top of file
+classroom_bot\bot.py:41:1: E402 Module level import not at top of file
+classroom_bot\bot.py:43:5: F401 [*] `telegram.ext.ApplicationBuilder` imported but unused
+classroom_bot\bot.py:50:5: F401 [*] `telegram.ext.JobQueue` imported but unused
+classroom_bot\bot.py:52:1: E402 Module level import not at top of file
+classroom_bot\bot.py:52:39: F401 [*] `google.oauth2.credentials.Credentials` imported but unused
+classroom_bot\bot.py:53:1: E402 Module level import not at top of file
+classroom_bot\bot.py:54:1: E402 Module level import not at top of file
+classroom_bot\bot.py:55:1: E402 Module level import not at top of file
+classroom_bot\bot.py:103:1: E402 Module level import not at top of file
+classroom_bot\bot.py:103:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:103:8: F811 [*] Redefinition of unused `pickle` from line 23: `pickle` redefined here
+classroom_bot\bot.py:104:1: E402 Module level import not at top of file
+classroom_bot\bot.py:392:8: F821 Undefined name `user_id`
+classroom_bot\bot.py:392:23: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:393:9: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:393:30: F821 Undefined name `user_id`
+classroom_bot\bot.py:394:25: F821 Undefined name `username`
+classroom_bot\bot.py:400:8: F821 Undefined name `action`
+classroom_bot\bot.py:401:9: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:402:9: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:402:30: F821 Undefined name `user_id`
+classroom_bot\bot.py:403:10: F821 Undefined name `action`
+classroom_bot\bot.py:404:9: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:405:9: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:405:30: F821 Undefined name `user_id`
+classroom_bot\bot.py:407:5: F821 Undefined name `usage_stats`
+classroom_bot\bot.py:407:26: F821 Undefined name `user_id`
+classroom_bot\bot.py:653:5: F841 Local variable `user_id` is assigned to but never used
+classroom_bot\bot.py:669:22: F821 Undefined name `text`
+classroom_bot\bot.py:670:13: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:676:13: E401 [*] Multiple imports on one line
+classroom_bot\bot.py:764:53: F821 Undefined name `text`
+classroom_bot\bot.py:824:9: F821 Undefined name `log_admin_action`
+classroom_bot\bot.py:832:22: F821 Undefined name `format_admin_name`
+classroom_bot\bot.py:1119:81: F821 Undefined name `format_admin_name`
+classroom_bot\bot.py:1144:13: F821 Undefined name `log_admin_action`
+classroom_bot\bot.py:1146:17: F821 Undefined name `chat_id`
+classroom_bot\bot.py:1155:9: F821 Undefined name `log_admin_action`
+classroom_bot\bot.py:1156:25: F821 Undefined name `chat_id`
+classroom_bot\bot.py:1203:5: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:1458:13: F821 Undefined name `log_admin_action`
+classroom_bot\bot.py:1466:26: F821 Undefined name `format_admin_name`
+classroom_bot\bot.py:1484:70: F821 Undefined name `user_info`
+classroom_bot\bot.py:1522:9: F841 Local variable `admin_user` is assigned to but never used
+classroom_bot\bot.py:1528:26: F541 [*] f-string without any placeholders
+classroom_bot\bot.py:1629:21: E722 Do not use bare `except`
+classroom_bot\bot.py:1867:5: F811 Redefinition of unused `get_pending_bookings_list` from line 1182: `get_pending_bookings_list` redefined here
+classroom_bot\bot.py:2042:13: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot.py:2079:11: F811 Redefinition of unused `admin_booking_nav` from line 1294: `admin_booking_nav` redefined here
+classroom_bot\bot.py:2082:5: F841 Local variable `admin` is assigned to but never used
+classroom_bot\bot.py:2149:30: F821 Undefined name `get_booking_navigation_keyboard`
+classroom_bot\bot.py:2164:30: F821 Undefined name `get_booking_navigation_keyboard`
+classroom_bot\bot_utils.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\bot_utils.py:4:39: F401 [*] `googleapiclient.discovery.build` imported but unused
+classroom_bot\max_bot.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+classroom_bot\max_bot.py:5:8: F401 [*] `pytz` imported but unused
+classroom_bot\max_bot.py:6:26: F401 [*] `typing.Optional` imported but unused
+classroom_bot\max_notifier.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+Found 84 errors.
+[*] 31 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

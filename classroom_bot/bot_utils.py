@@ -1,72 +1,88 @@
 import datetime
-import os
 import logging
-from googleapiclient.discovery import build
-from bot import get_calendar_service
+import os
+
 
 def _has_overlap(start1, end1, start2, end2):
     return start1 < end2 and end1 > start2
 
+
+def _parse_event_time(value):
+    """Parse an event endpoint, preserving the exclusive end of all-day events."""
+    if "dateTime" in value:
+        result = datetime.datetime.fromisoformat(value["dateTime"].replace("Z", "+00:00"))
+        if result.utcoffset() is None:
+            raise ValueError("Calendar datetime must include a timezone")
+        return result
+    return datetime.datetime.fromisoformat(value["date"] + "T00:00:00+07:00")
+
+
 def is_time_available(start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
+    """Check every calendar page for overlap with an aware half-open interval.
+
+    Invalid request intervals raise ValueError before any calendar request.
+    An unreadable busy event returns False because availability is unknown.
+    Calendar API failures propagate to the caller.
+    """
+    if start_datetime.utcoffset() is None or end_datetime.utcoffset() is None:
+        raise ValueError("Booking times must include a timezone")
+    if start_datetime >= end_datetime:
+        raise ValueError("Booking start must be before its end")
+
+    from bot import get_calendar_service
+
     service = get_calendar_service()
-    calendar_id = os.getenv('GOOGLE_CALENDAR_ID')
-    time_min = (start_datetime - datetime.timedelta(days=1)).isoformat()
-    time_max = (end_datetime + datetime.timedelta(days=1)).isoformat()
-    events_result = service.events().list(
-        calendarId=calendar_id,
-        timeMin=time_min,
-        timeMax=time_max,
-        singleEvents=True,
-        orderBy='startTime'
-    ).execute()
-    events = events_result.get('items', [])
-    logging.info(f"[is_time_available] Found {len(events)} events in Google Calendar for {time_min} - {time_max}")
-    print(f"[is_time_available] Found {len(events)} events in Google Calendar for {time_min} - {time_max}")
-    for event in events:
-        ev_start = None
-        ev_end = None
-        try:
-            if 'dateTime' in event['start']:
-                ev_start = datetime.datetime.fromisoformat(event['start']['dateTime'].replace('Z', '+00:00'))
-            elif 'date' in event['start']:
-                ev_start = datetime.datetime.fromisoformat(event['start']['date'] + 'T00:00:00+07:00')
-            if 'dateTime' in event['end']:
-                ev_end = datetime.datetime.fromisoformat(event['end']['dateTime'].replace('Z', '+00:00'))
-            elif 'date' in event['end']:
-                ev_end = datetime.datetime.fromisoformat(event['end']['date'] + 'T00:00:00+07:00') - datetime.timedelta(seconds=1)
-        except Exception as e:
-            logging.warning(f"Не удалось разобрать событие календаря: {event} ({e})")
-            continue
-        ev_start_utc = ev_start.astimezone(datetime.timezone.utc) if ev_start else None
-        ev_end_utc = ev_end.astimezone(datetime.timezone.utc) if ev_end else None
-        req_start_utc = start_datetime.astimezone(datetime.timezone.utc)
-        req_end_utc = end_datetime.astimezone(datetime.timezone.utc)
-        logging.info(f"[is_time_available] Сравнение событий: Event: {event.get('summary', '')}, ev_start_utc: {ev_start_utc}, ev_end_utc: {ev_end_utc}, req_start_utc: {req_start_utc}, req_end_utc: {req_end_utc}")
-        print(f"[is_time_available] Сравнение событий: Event: {event.get('summary', '')}, ev_start_utc: {ev_start_utc}, ev_end_utc: {ev_end_utc}, req_start_utc: {req_start_utc}, req_end_utc: {req_end_utc}")
-        if ev_start_utc and ev_end_utc and _has_overlap(ev_start_utc, ev_end_utc, req_start_utc, req_end_utc):
-            logging.info(f"[is_time_available] Overlap found: {ev_start_utc} - {ev_end_utc} overlaps with {req_start_utc} - {req_end_utc}")
-            print(f"[is_time_available] Overlap found: {ev_start_utc} - {ev_end_utc} overlaps with {req_start_utc} - {req_end_utc}")
-            return False
-    return True
+    parameters = {
+        "calendarId": os.getenv("GOOGLE_CALENDAR_ID"),
+        "timeMin": (start_datetime - datetime.timedelta(days=1)).isoformat(),
+        "timeMax": (end_datetime + datetime.timedelta(days=1)).isoformat(),
+        "singleEvents": True,
+        "orderBy": "startTime",
+    }
+    while True:
+        response = service.events().list(**parameters).execute()
+        for event in response.get("items", []):
+            if event.get("status") == "cancelled" or event.get("transparency") == "transparent":
+                continue
+            try:
+                event_start = _parse_event_time(event["start"])
+                event_end = _parse_event_time(event["end"])
+                if event_start >= event_end:
+                    raise ValueError("Invalid calendar interval")
+            except (KeyError, TypeError, ValueError):
+                logging.warning("Не удалось разобрать событие; доступность не подтверждена")
+                return False
+            if _has_overlap(event_start, event_end, start_datetime, end_datetime):
+                return False
+        next_page = response.get("nextPageToken")
+        if not next_page:
+            return True
+        parameters["pageToken"] = next_page
+
 
 def format_booked_times(events):
     events_by_day = {}
     for event in events:
         try:
-            start = datetime.datetime.fromisoformat(event['start']['dateTime'].replace('Z', '+00:00'))
-            end = datetime.datetime.fromisoformat(event['end']['dateTime'].replace('Z', '+00:00'))
-        except Exception:
+            start = datetime.datetime.fromisoformat(
+                event["start"]["dateTime"].replace("Z", "+00:00")
+            )
+            end = datetime.datetime.fromisoformat(event["end"]["dateTime"].replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            logging.warning("Пропущено событие с неподдерживаемым форматом даты и времени")
             continue
         start = start.astimezone(datetime.timezone(datetime.timedelta(hours=7)))
         end = end.astimezone(datetime.timezone(datetime.timedelta(hours=7)))
-        day_str = start.strftime('%d.%m.%Y')
+        day_str = start.strftime("%d.%m.%Y")
         if day_str not in events_by_day:
             events_by_day[day_str] = []
         events_by_day[day_str].append((start, end))
-    result = ['📅 Уже забронировали']
-    for day in sorted(events_by_day.keys(), key=lambda d: datetime.datetime.strptime(d, '%d.%m.%Y')):
+    result = ["📅 Уже забронировали"]
+    for day in sorted(
+        events_by_day.keys(), key=lambda d: datetime.datetime.strptime(d, "%d.%m.%Y")
+    ):
         result.append(f"\n📆 {day}:")
         for start, end in sorted(events_by_day[day]):
             result.append(f"⏰ {start.strftime('%H:%M')}-{end.strftime('%H:%M')}")
     print(f"[format_booked_times] Слоты по дням: {events_by_day}")
-    return '\n'.join(result)
+    return "\n".join(result)

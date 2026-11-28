@@ -1,0 +1,70 @@
+Initialize isolated demonstration repository
+exit=0
+
+
+Install the same hooks
+exit=0
+pre-commit installed at .git\hooks\pre-commit
+
+
+Stage intentionally invalid Python
+exit=0
+warning: in the working copy of '.pre-commit-config.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pyproject.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sample.py', LF will be replaced by CRLF the next time Git touches it
+
+
+Commit with syntax error must be rejected
+exit=1
+Ruff formatting..........................................................Failed
+- hook id: ruff-format
+- exit code: 2
+
+error: Failed to parse sample.py:1:12: Expected a parameter or the end of the parameter list
+
+Ruff lint................................................................Failed
+- hook id: ruff-check
+- exit code: 1
+
+invalid-syntax: Expected a parameter or the end of the parameter list
+ --> sample.py:1:12
+  |
+1 | def broken(:
+  |            ^
+  |
+
+invalid-syntax: unexpected EOF while parsing
+ --> sample.py:2:1
+  |
+1 | def broken(:
+  |             ^
+  |
+
+Found 2 errors.
+
+
+
+Format corrected file
+exit=0
+1 file left unchanged
+
+
+Stage corrected Python
+exit=0
+warning: in the working copy of 'sample.py', LF will be replaced by CRLF the next time Git touches it
+
+
+Commit after correction must pass
+exit=0
+[master (root-commit) 1cdb2b3] test: demonstrate accepted commit
+ 3 files changed, 30 insertions(+)
+ create mode 100644 .pre-commit-config.yaml
+ create mode 100644 pyproject.toml
+ create mode 100644 sample.py
+Ruff formatting..........................................................Passed
+Ruff lint................................................................Passed
+
+
+Confirm exactly one successful commit
+exit=0
+1
