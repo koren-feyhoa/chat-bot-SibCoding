@@ -1,4 +1,6 @@
 import os
+import asyncio
+import booking_store
 import datetime
 import json
 import logging
@@ -198,7 +200,6 @@ class MaxBookingBot:
                            date: str, start_time: str, end_time: str, 
                            description: str) -> str:
         """Создание заявки на бронирование"""
-        bookings = load_pending_bookings()
         
         booking_id = f'{user_id}_{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}'
         
@@ -220,6 +221,9 @@ class MaxBookingBot:
             'platform_user_id': user_id
         }
         
+        if booking_store.enabled():
+            return await asyncio.to_thread(booking_store.create, booking)
+        bookings = load_pending_bookings()
         bookings[booking_id] = booking
         save_pending_bookings(bookings)
         

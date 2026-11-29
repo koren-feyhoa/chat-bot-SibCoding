@@ -2,12 +2,13 @@ import datetime
 import os
 import logging
 from googleapiclient.discovery import build
-from bot import get_calendar_service
+
 
 def _has_overlap(start1, end1, start2, end2):
     return start1 < end2 and end1 > start2
 
 def is_time_available(start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
+    from bot import get_calendar_service
     service = get_calendar_service()
     calendar_id = os.getenv('GOOGLE_CALENDAR_ID')
     time_min = (start_datetime - datetime.timedelta(days=1)).isoformat()
