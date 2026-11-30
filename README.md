@@ -45,7 +45,7 @@ python -m venv .venv
 .venv\Scripts\python.exe bot.py
 ```
 
-При первой авторизации Google откроется браузер; после выдачи доступа приложение сохранит `token.pickle`. Используйте собственные учётные данные и календарь с правом изменения событий.
+При первой авторизации Google откроется браузер; после выдачи доступа приложение сохранит `token.json`. Используйте собственные учётные данные и календарь с правом изменения событий.
 
 Отдельная точка входа MAX — `max_bot.py`; запуск аналогичен `bot.py` и требует MAX_BOT_TOKEN. Она предназначена для разработки и проверки частично реализованного сценария. Одновременная запись двух процессов в общий JSON требует устранения риска потери данных.
 
@@ -80,6 +80,29 @@ README.md
 
 C4 и ER относятся к целевому состоянию. ADR пока предложен, метрики NFR являются проектными целями. Все диаграммы с описаниями, FR, NFR и ADR включены в отчёт. Процессы представлены в упрощённой дорожечной нотации; её использование вместо BPMN 2.0 требует согласования с преподавателем. Подробнее: [архитектура](docs/architecture/README.md).
 
+## Проверки качества для практической работы №4
+
+Из корня проекта в PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff format --check classroom_bot tests
+.\.venv\Scripts\python.exe -m ruff check classroom_bot tests
+.\.venv\Scripts\python.exe -m bandit -r classroom_bot
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest --cov --cov-report=term-missing --cov-report=html --cov-report=json
+.\.venv\Scripts\python.exe -m pre_commit install
+.\.venv\Scripts\python.exe -m pre_commit run --all-files
+```
+
+Для применения форматирования используйте `ruff format classroom_bot tests`. После установки хука при каждом коммите проверяются добавленные в индекс Python-файлы. При ошибке исправьте код, при необходимости выполните форматирование, повторно добавьте файл через `git add` и создайте коммит. Конфигурация локальных хуков использует Windows-путь `.venv/Scripts/python.exe`.
+
+Материалы этапа находятся в [описании окружения](docs/module4/environment_setup.md) и [отчёте проверок](docs/module4/quality_report.md).
+
+Результаты тестирования описаны в [отчёте покрытия](docs/module4/test_coverage_report.md). HTML-отчёт создаётся в `docs/module4/coverage_html/index.html`. Покрытие измеряется для всего `classroom_bot`, включая непроверенные модули. Тесты используют вымышленные данные и подменяют внешние API.
+
+Примеры применения ИИ, результаты проверки и ограничения приведены в [анализе использования ИИ](docs/module4/ai_usage_and_risks.md).
+
 ## Команда и задачи
 
 | Участник | Роль | GitHub |
@@ -91,6 +114,13 @@ C4 и ER относятся к целевому состоянию. ADR пока
 
 В работе над проектом используется модель ветвления GitHub Flow
 [Трекер задач](https://github.com/koren-feyhoa/chat-bot-SibCoding/issues).
+
+
+## Авторизация Google после обновления практической №4
+
+OAuth-токен хранится в локальном файле `classroom_bot/token.json`. Старый `token.pickle` не читается.
+При первом запуске после обновления необходимо повторно авторизоваться в браузере с собственным `credentials.json`.
+Файл JSON содержит секреты доступа и исключён из Git. Храните его с ограниченным доступом, как и исходный OAuth-файл.
 
 ## Практическая работа № 5. База бронирования
 
