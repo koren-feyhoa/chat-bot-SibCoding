@@ -5,3 +5,5 @@
 .editorconfig text eol=lf
 *.pdf binary
 *.png binary
+
+*.pdf binary

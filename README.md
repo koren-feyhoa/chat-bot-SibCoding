@@ -121,3 +121,11 @@ C4 и ER относятся к целевому состоянию. ADR пока
 OAuth-токен хранится в локальном файле `classroom_bot/token.json`. Старый `token.pickle` не читается.
 При первом запуске после обновления необходимо повторно авторизоваться в браузере с собственным `credentials.json`.
 Файл JSON содержит секреты доступа и исключён из Git. Храните его с ограниченным доступом, как и исходный OAuth-файл.
+
+## Практическая работа № 5. База бронирования
+
+Для чистой учебной базы PostgreSQL из корня проекта выполните `psql -X -d sibcoding_lab -f migrate.sql`. Укажите свою базу вместо sibcoding_lab. Версии 001–003 создают таблицы, ограничения, индексы, функцию создания брони с уведомлением и учебные записи. Для запрета двойной брони GiST сравнивает одноточечные диапазоны UUID помещений и полуоткрытые интервалы времени. Это позволяет одной брони начинаться ровно в момент окончания другой. При заданном SIBCODING_DATABASE_URL новые заявки создаются в PostgreSQL. GOOGLE_CALENDAR_ID должен соответствовать строке spaces. Без подключения сохраняется файловый режим. Существующие JSON-заявки продолжают читаться Telegram-ботом. Для PostgreSQL установите зависимости classroom_bot/requirements.txt. На Windows можно использовать системный libpq из bin PostgreSQL и PSYCOPG_IMPL=python.
+
+[Миграции](migrations/) · [Выбор инструмента](docs/adr/002_migration_tool.md) · [Тест-план](docs/module5/test_plan.md) · [Результаты 12 проверок](docs/module5/booking_qa_results.md) · [Восстановление базы бронирований](docs/module5/booking_restore.md)
+
+[Словарь данных](docs/module5/data-dictionary.md) · [Регламент копирования](docs/module5/backup_instructions.md) · [Проверка расписания и разностного восстановления](docs/module5/backup_check.md) · [Итоговый отчёт PDF](docs/module5/practical_work_5_report.pdf)

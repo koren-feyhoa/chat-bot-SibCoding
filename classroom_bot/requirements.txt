@@ -45,3 +45,4 @@ uritemplate==4.1.1
 urllib3==2.4.0
 # MAX Bot dependencies
 maxbot==0.2.0b2
+psycopg[binary]>=3.2,<4

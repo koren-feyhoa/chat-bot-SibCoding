@@ -1,3 +1,4 @@
+import asyncio
 import datetime
 import functools
 import json
@@ -6,6 +7,7 @@ import os
 import time
 from typing import Dict
 
+import booking_store
 import bot_utils
 import pytz
 from admin_logger import format_admin_name, log_admin_action
@@ -165,6 +167,13 @@ def check_calendar_events_in_range(service, start_dt, end_dt):
 
 
 def load_pending_bookings():
+    legacy = _load_legacy_bookings()
+    if booking_store.enabled():
+        legacy.update(booking_store.load())
+    return legacy
+
+
+def _load_legacy_bookings():
     global pending_bookings
     try:
         file_path = os.path.join(os.path.dirname(__file__), "pending_bookings.json")
@@ -208,7 +217,12 @@ def save_pending_bookings():
         file_path = os.path.join(os.path.dirname(__file__), "pending_bookings.json")
         logger.info(f"Saving bookings to {file_path}")
         with open(file_path, "w", encoding="utf-8") as f:
-            json.dump(pending_bookings, f, ensure_ascii=False, indent=2)
+            json.dump(
+                {k: v for k, v in pending_bookings.items() if not v.get("db_record")},
+                f,
+                ensure_ascii=False,
+                indent=2,
+            )
         logger.info(f"Saved {len(pending_bookings)} pending bookings")
         logger.info(
             f"Current bookings after save: {json.dumps(pending_bookings, ensure_ascii=False, indent=2)}"
@@ -645,6 +659,9 @@ async def start_booking(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             # Удаляем бронирование из списка ожидающих
             if booking_to_delete:
+                if pending_bookings[booking_to_delete].get("db_record"):
+                    pending_bookings[booking_to_delete]["status"] = "cancelled"
+                    booking_store.set_status(pending_bookings[booking_to_delete])
                 del pending_bookings[booking_to_delete]
                 save_pending_bookings()
 
@@ -737,7 +754,10 @@ async def handle_reject_reason(update: Update, context: ContextTypes.DEFAULT_TYP
         booking["rejected_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         booking["reject_reason"] = reason
         booking["rejected_by"] = admin_user.username or str(admin_user.id)
-        save_pending_bookings()
+        if booking.get("db_record"):
+            booking_store.set_status(booking)
+        else:
+            save_pending_bookings()
 
         # Отправляем уведомление пользователю
         user_message = (
@@ -843,8 +863,8 @@ async def process_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data["time_range"] = time_range
 
         tz = pytz.timezone("Asia/Krasnoyarsk")
-        start_datetime = date.replace(hour=start_dt.hour, minute=start_dt.minute).replace(tzinfo=tz)
-        end_datetime = date.replace(hour=end_dt.hour, minute=end_dt.minute).replace(tzinfo=tz)
+        start_datetime = tz.localize(date.replace(hour=start_dt.hour, minute=start_dt.minute))
+        end_datetime = tz.localize(date.replace(hour=end_dt.hour, minute=end_dt.minute))
 
         if not bot_utils.is_time_available(start_datetime, end_datetime):
             from telegram import ReplyKeyboardRemove
@@ -894,8 +914,12 @@ async def process_description(update: Update, context: ContextTypes.DEFAULT_TYPE
         "platform_user_id": user.id,
     }
 
+    if booking_store.enabled():
+        booking_id = await asyncio.to_thread(booking_store.create, booking, update.update_id)
+        booking.update(id=booking_id, db_record=True)
     pending_bookings[booking_id] = booking
-    save_pending_bookings()
+    if not booking.get("db_record"):
+        save_pending_bookings()
 
     await update.message.reply_text(
         "Ваша заявка принята и отправлена на рассмотрение администратору. "
@@ -1029,6 +1053,9 @@ async def handle_cancel_reason(update: Update, context: ContextTypes.DEFAULT_TYP
                     booking_for_notification = b
                     break
 
+            if booking_for_notification and booking_for_notification.get("db_record"):
+                booking_for_notification["status"] = "cancelled"
+                booking_store.set_status(booking_for_notification)
             if booking_for_notification:
                 await send_user_notification(context, booking_for_notification, user_message)
             elif user_id:
@@ -1116,7 +1143,7 @@ def get_pending_bookings_list():
     global pending_bookings
     logger.info(f"Getting pending bookings list. Current pending_bookings: {pending_bookings}")
 
-    if pending_bookings is None:
+    if pending_bookings is None or booking_store.enabled():
         logger.info("pending_bookings is None, loading from file...")
         load_pending_bookings()
         logger.info(f"Loaded pending_bookings: {pending_bookings}")
@@ -1347,7 +1374,14 @@ async def admin_approve_booking(
             booking["status"] = "approved"
             booking["approved_by"] = admin_user.username or str(admin_user.id)
             booking["event_id"] = event_id
-            save_pending_bookings(pending_bookings)
+            if booking.get("db_record"):
+                try:
+                    booking_store.set_status(booking)
+                except Exception:
+                    service.events().delete(calendarId=calendar_id, eventId=event_id).execute()
+                    raise
+            else:
+                save_pending_bookings()
 
             # Отправляем уведомление пользователю
             user_message = (
@@ -1602,6 +1636,8 @@ async def admin_process_cancel_booking(update: Update, context: ContextTypes.DEF
         for booking in pending_bookings.values():
             if booking.get("event_id") == event_id:
                 booking["status"] = "cancelled"
+                if booking.get("db_record"):
+                    booking_store.set_status(booking)
                 booking["cancelled_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
                 booking["cancelled_by"] = update.effective_user.id
 
@@ -1919,8 +1955,12 @@ async def process_booking_input(update: Update, context: ContextTypes.DEFAULT_TY
             "source": "telegram",
             "platform_user_id": user.id,
         }
+        if booking_store.enabled():
+            booking_id = await asyncio.to_thread(booking_store.create, booking, update.update_id)
+            booking.update(id=booking_id, db_record=True)
         pending_bookings[booking_id] = booking
-        save_pending_bookings()
+        if not booking.get("db_record"):
+            save_pending_bookings()
 
         def get_admin_ids():
             import csv
