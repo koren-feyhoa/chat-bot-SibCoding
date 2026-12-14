@@ -129,3 +129,47 @@ OAuth-токен хранится в локальном файле `classroom_bo
 [Миграции](migrations/) · [Выбор инструмента](docs/adr/002_migration_tool.md) · [Тест-план](docs/module5/test_plan.md) · [Результаты приёмки схемы](docs/module5/booking_qa_results.md) · [Восстановление базы бронирований](docs/module5/booking_restore.md)
 
 [Словарь данных](docs/module5/data-dictionary.md) · [Регламент копирования](docs/module5/backup_instructions.md) · [Проверка расписания и разностного восстановления](docs/module5/backup_check.md) · [Итоговый отчёт PDF](docs/module5/practical_work_5_report.pdf)
+
+## API
+
+[Спецификация OpenAPI 3.0.3](docs/api/openapi.yaml) · [ADR 005](docs/adr/005_api_style.md) · [Журнал версий](docs/api/changelog.md) · [Коллекция Postman](tests/api/collection.json) · [Результаты](tests/api/results.md) · [Отчёт Word](docs/module6/practical_work_6_report.docx)
+
+Сервис слушает http://127.0.0.1:8000, документация открывается по адресу http://127.0.0.1:8000/docs. Макет Prism доступен на http://127.0.0.1:4010. Используйте отдельную учебную базу PostgreSQL с тестовыми записями. В корне проекта выполните команды PowerShell, указав свой сервер и пользователя через переменные PGHOST, PGPORT и PGUSER. Для пароля используйте pgpass.conf.
+
+```powershell
+python -m pip install -r requirements-api.txt
+npm install --no-save --package-lock=false swagger-ui-dist@5.36.0 @stoplight/prism-cli@5.15.11 newman@6.2.3
+createdb sibcoding_pr6
+psql -X -d sibcoding_pr6 -f migrate.sql
+python -m openapi_spec_validator docs/api/openapi.yaml
+$env:SIBCODING_DATABASE_URL = 'dbname=sibcoding_pr6'
+$env:API_ADMIN_KEY = [guid]::NewGuid().ToString('N')
+$env:API_READ_KEY = [guid]::NewGuid().ToString('N')
+python api.py
+```
+
+Установите каталог bin PostgreSQL в PATH. Если используется системный libpq, до запуска задайте `$env:PSYCOPG_IMPL='python'`. Для повторного запуска те же параметры можно задать в локальном .env по образцу .env.example. Два разных ключа выдаёт администратор стенда по закрытому каналу. Ключ чтения даёт доступ ко всем выборкам, включая данные пользователей. Для записи требуется административный ключ. В Swagger UI вставьте ключ через Authorize. Другие команды выполняйте из отдельного терминала с теми же значениями переменных.
+
+```powershell
+npx prism mock docs/api/openapi.yaml -h 127.0.0.1 -p 4010
+```
+
+До запуска сервиса запрос GET /spaces с заголовком X-API-Key: mock-only на порту 4010 вернул 200 и массив аудиторий. Для проверки бизнес-правил используйте порт 8000.
+
+### Примеры запросов
+
+```powershell
+$url = 'http://127.0.0.1:8000'
+curl.exe "$url/spaces?limit=5&offset=0" -H "X-API-Key: $env:API_READ_KEY"
+$key = [guid]::NewGuid()
+$body = '{"user_id":"00000000-0000-0000-0000-000000000003","space_id":"00000000-0000-0000-0000-000000000001","start_time":"2027-01-15T10:00:00+07:00","end_time":"2027-01-15T11:00:00+07:00","description":"Workshop"}'
+$booking = $body | curl.exe "$url/bookings" -H "X-API-Key: $env:API_ADMIN_KEY" -H "Idempotency-Key: $key" -H 'Content-Type: application/json' --data-binary '@-' | ConvertFrom-Json
+curl.exe "$url/bookings/$($booking.id)" -H "X-API-Key: $env:API_READ_KEY"
+'{"status":"rejected","reject_reason":"Room unavailable"}' | curl.exe -X PATCH "$url/bookings/$($booking.id)" -H "X-API-Key: $env:API_ADMIN_KEY" -H 'Content-Type: application/json' --data-binary '@-'
+```
+
+POST с тем же ключом и теми же полями возвращает существующую запись. Для новой операции создайте новый UUID. При одобрении передайте ID уже созданного события из календаря. Ответы об ошибке имеют тип application/problem+json.
+
+### Запуск коллекции
+
+Скопируйте tests/api/environment.example.json в tests/api/local.json и укажите baseUrl, adminKey и readKey своего стенда. Для Postman импортируйте оба файла и запустите коллекцию целиком. Для командной строки выполните `npx newman run tests/api/collection.json -e tests/api/local.json`. Запросы используют ID записей, созданных на предыдущих шагах. Проверка 409 использует календарь qa-room-a.invalid из миграции 003.
