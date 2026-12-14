@@ -1,0 +1,1486 @@
+openapi: 3.0.3
+info:
+  title: СибКодинг — бронирование аудиторий
+  version: 1.0.0
+  description: Для POST передайте уникальный UUID в Idempotency-Key. Повторите тот
+    же запрос с тем же ключом для безопасного повтора. Фильтры используют точное совпадение.
+servers:
+- url: http://127.0.0.1:8000
+- url: http://127.0.0.1:4010
+security:
+- ApiKey: []
+paths:
+  /spaces:
+    get:
+      summary: Список
+      tags:
+      - Аудитории
+      operationId: getSpaceList
+      parameters:
+      - name: name
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Аудитория 301
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Space'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      summary: Создать
+      tags:
+      - Аудитории
+      operationId: postSpace
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000008
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postSpace'
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /spaces/{id}:
+    get:
+      summary: Получить по ID
+      tags:
+      - Аудитории
+      operationId: getSpace
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    put:
+      summary: Заменить
+      tags:
+      - Аудитории
+      operationId: putSpace
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/putSpace'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    patch:
+      summary: Изменить
+      tags:
+      - Аудитории
+      operationId: patchSpace
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchSpace'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    delete:
+      summary: Удалить
+      tags:
+      - Аудитории
+      operationId: deleteSpace
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      responses:
+        '204':
+          description: Успешное выполнение
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /users:
+    get:
+      summary: Список
+      tags:
+      - Пользователи
+      operationId: getUserList
+      parameters:
+      - name: platform
+        in: query
+        schema:
+          type: string
+          enum:
+          - tg
+          - max
+          example: tg
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      summary: Создать
+      tags:
+      - Пользователи
+      operationId: postUser
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000008
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postUser'
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /users/{id}:
+    get:
+      summary: Получить по ID
+      tags:
+      - Пользователи
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    put:
+      summary: Заменить
+      tags:
+      - Пользователи
+      operationId: putUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/putUser'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    patch:
+      summary: Изменить
+      tags:
+      - Пользователи
+      operationId: patchUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchUser'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    delete:
+      summary: Удалить
+      tags:
+      - Пользователи
+      operationId: deleteUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      responses:
+        '204':
+          description: Успешное выполнение
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /bookings:
+    get:
+      summary: Список
+      tags:
+      - Заявки
+      operationId: getBookingList
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - cancelled
+          example: pending
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      summary: Создать
+      tags:
+      - Заявки
+      operationId: postBooking
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000008
+      description: Требуется ключ администратора.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/postBooking'
+      responses:
+        '201':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /bookings/{id}:
+    get:
+      summary: Получить по ID
+      tags:
+      - Заявки
+      operationId: getBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    put:
+      summary: Заменить
+      tags:
+      - Заявки
+      operationId: putBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора. Заменяет все поля заявки до согласования.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/putBooking'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    patch:
+      summary: Изменить
+      tags:
+      - Заявки
+      operationId: patchBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора. Из pending можно перейти в approved
+        с calendar_event_id или rejected с reject_reason. Из approved доступна отмена
+        cancelled. Параметры встречи редактируются только до решения.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/patchBooking'
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+    delete:
+      summary: Удалить
+      tags:
+      - Заявки
+      operationId: deleteBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Требуется ключ администратора.
+      responses:
+        '204':
+          description: Успешное выполнение
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin-logs:
+    get:
+      summary: Список
+      tags:
+      - Журнал действий
+      operationId: getAdminLogList
+      parameters:
+      - name: admin_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000004
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminLog'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin-logs/{id}:
+    get:
+      summary: Получить по ID
+      tags:
+      - Журнал действий
+      operationId: getAdminLog
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLog'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /notifications:
+    get:
+      summary: Список
+      tags:
+      - Уведомления
+      operationId: getNotificationList
+      parameters:
+      - name: booking_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+  /notifications/{id}:
+    get:
+      summary: Получить по ID
+      tags:
+      - Уведомления
+      operationId: getNotification
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+      description: Доступ по ключу чтения или администратора.
+      responses:
+        '200':
+          description: Успешное выполнение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+      required:
+      - type
+      - title
+      - status
+      - detail
+    Space:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        name:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Аудитория 301
+        google_calendar_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: room301.invalid
+      required:
+      - id
+      - name
+      - google_calendar_id
+    postSpace:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Аудитория 301
+        google_calendar_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: room301.invalid
+      required:
+      - name
+      - google_calendar_id
+    putSpace:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Аудитория 301
+        google_calendar_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: room301.invalid
+      required:
+      - name
+      - google_calendar_id
+    patchSpace:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Аудитория 301
+        google_calendar_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: room301.invalid
+      minProperties: 1
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        platform:
+          type: string
+          enum:
+          - tg
+          - max
+          example: tg
+        platform_user_id:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          example: 205
+        fullname:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Анна Орлова
+        role:
+          type: string
+          enum:
+          - client
+          - admin
+          example: client
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+          nullable: true
+      required:
+      - id
+      - platform
+      - platform_user_id
+      - fullname
+      - role
+      - space_id
+    postUser:
+      type: object
+      additionalProperties: false
+      properties:
+        platform:
+          type: string
+          enum:
+          - tg
+          - max
+          example: tg
+        platform_user_id:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          example: 205
+        fullname:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Анна Орлова
+        role:
+          type: string
+          enum:
+          - client
+          - admin
+          example: client
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+          nullable: true
+      required:
+      - platform
+      - platform_user_id
+      - fullname
+      - role
+    putUser:
+      type: object
+      additionalProperties: false
+      properties:
+        platform:
+          type: string
+          enum:
+          - tg
+          - max
+          example: tg
+        platform_user_id:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          example: 205
+        fullname:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Анна Орлова
+        role:
+          type: string
+          enum:
+          - client
+          - admin
+          example: client
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+          nullable: true
+      required:
+      - platform
+      - platform_user_id
+      - fullname
+      - role
+      - space_id
+    patchUser:
+      type: object
+      additionalProperties: false
+      properties:
+        platform:
+          type: string
+          enum:
+          - tg
+          - max
+          example: tg
+        platform_user_id:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          example: 205
+        fullname:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Анна Орлова
+        role:
+          type: string
+          enum:
+          - client
+          - admin
+          example: client
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+          nullable: true
+      minProperties: 1
+    Booking:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        user_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000003
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+        start_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T10:00:00+07:00'
+        end_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T11:00:00+07:00'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Занятие группы
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - cancelled
+          example: pending
+        reject_reason:
+          type: string
+          nullable: true
+        calendar_event_id:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          example: '2027-01-15T09:00:00+07:00'
+      required:
+      - id
+      - user_id
+      - space_id
+      - start_time
+      - end_time
+      - description
+      - status
+      - reject_reason
+      - calendar_event_id
+      - created_at
+    postBooking:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000003
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+        start_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T10:00:00+07:00'
+        end_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T11:00:00+07:00'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Занятие группы
+      required:
+      - user_id
+      - space_id
+      - start_time
+      - end_time
+      - description
+    putBooking:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000003
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+        start_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T10:00:00+07:00'
+        end_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T11:00:00+07:00'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Занятие группы
+      required:
+      - user_id
+      - space_id
+      - start_time
+      - end_time
+      - description
+    patchBooking:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000003
+        space_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000001
+        start_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T10:00:00+07:00'
+        end_time:
+          type: string
+          format: date-time
+          example: '2027-01-15T11:00:00+07:00'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Занятие группы
+        status:
+          type: string
+          enum:
+          - approved
+          - rejected
+          - cancelled
+          example: approved
+        reject_reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Занято
+        calendar_event_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: evt-301
+      minProperties: 1
+    AdminLog:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        admin_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000004
+        action:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: setup
+        details:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Подготовка аудитории
+        created_at:
+          type: string
+          format: date-time
+          example: '2027-01-15T09:00:00+07:00'
+      required:
+      - id
+      - admin_id
+      - action
+      - details
+      - created_at
+    Notification:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        booking_id:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000006
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+          example: Заявка создана
+        created_at:
+          type: string
+          format: date-time
+          example: '2027-01-15T09:00:00+07:00'
+      required:
+      - id
+      - booking_id
+      - message
+      - created_at
+  responses:
+    E400:
+      description: Ошибка синтаксиса JSON
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Ошибка синтаксиса JSON
+            status: 400
+            detail: Ошибка синтаксиса JSON
+    E401:
+      description: Требуется действующий ключ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Требуется действующий ключ
+            status: 401
+            detail: Требуется действующий ключ
+    E403:
+      description: Недостаточно прав
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Недостаточно прав
+            status: 403
+            detail: Недостаточно прав
+    E404:
+      description: Ресурс не найден
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Ресурс не найден
+            status: 404
+            detail: Ресурс не найден
+    E409:
+      description: Конфликт данных
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Конфликт данных
+            status: 409
+            detail: Конфликт данных
+    E422:
+      description: Ошибка проверки данных
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Ошибка проверки данных
+            status: 422
+            detail: Ошибка проверки данных
+    E500:
+      description: Внутренняя ошибка
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Внутренняя ошибка
+            status: 500
+            detail: Внутренняя ошибка
