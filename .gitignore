@@ -9,6 +9,7 @@ classroom_bot/.DS_Store
 .DS_Store
 
 # Токены, пароли и данные гугл-аккаунта (ВАЖНО!)
+/.env
 classroom_bot/.env
 classroom_bot/credentials.json
 classroom_bot/token.pickle

@@ -105,6 +105,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 ENTER_DATE = 0
 ENTER_TIME = 1
