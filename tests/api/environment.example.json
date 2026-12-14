@@ -1,0 +1,20 @@
+{
+  "name": "SibCoding",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "enabled": true
+    },
+    {
+      "key": "adminKey",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "readKey",
+      "value": "",
+      "enabled": true
+    }
+  ]
+}

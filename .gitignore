@@ -30,3 +30,7 @@ htmlcov/
 tmp/module4-pdf/
 docs/module4/practical_work_4_report.pdf
 docs/module4/screenshots/
+
+/node_modules/
+/tests/api/local.json
+~$*.docx
