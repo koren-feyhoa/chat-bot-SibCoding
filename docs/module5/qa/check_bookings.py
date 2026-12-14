@@ -160,12 +160,19 @@ def checks(tmp):
     first = contents("qa_first", False)
     expect(ddl("qa_first"), ddl("qa_second"))
     expect(first, contents("qa_second", False))
-    expect(len(first["schema_migrations"]), 3)
-    done("На двух пустых базах совпали DDL, три версии и все учебные строки.")
+    expect(
+        [row["version"] for row in first["schema_migrations"]],
+        ["001_create_tables", "002_add_constraints", "003_seed_data", "004_create_lab_accounts"],
+    )
+    expect(first["accounts"], [{"id": 1, "balance": 1000}, {"id": 2, "balance": 500}])
+    done("На двух пустых базах совпали DDL, четыре версии и все учебные строки.")
     before = contents("qa_first")
     migrate("qa_first")
     expect(contents("qa_first"), before)
     done("Повторный запуск сохранил все данные и время применения каждой версии.")
+    error("UPDATE accounts SET balance=-0.01 WHERE id=1", "23514")
+    expect(query("SELECT balance FROM accounts WHERE id=1"), "1000.00")
+    done("Отрицательный баланс отклонён (23514), начальный баланс сохранён.")
     user = "INSERT INTO users(platform,platform_user_id,fullname) VALUES ('{}',101,'QA')"
     error(user.format("tg"), "23505")
     query(user.format("max"))

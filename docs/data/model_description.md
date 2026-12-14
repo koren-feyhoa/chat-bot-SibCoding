@@ -1,6 +1,6 @@
 # Модель данных и нормализация
 
-Целевая реляционная модель PostgreSQL представлена в [ER PNG](er_diagram.png) и [PlantUML](er_diagram.puml). Физическая схема реализована миграциями 001–003. Таблица booking_notifications хранит текст и время уведомления, schema_migrations — применённые версии. [Словарь данных](../module5/data-dictionary.md).
+Целевая реляционная модель PostgreSQL представлена в [ER PNG](er_diagram.png) и [PlantUML](er_diagram.puml). Физическая схема реализована миграциями 001–004. Таблица accounts используется в отдельных учебных опытах. Таблица booking_notifications хранит текст и время уведомления, schema_migrations — применённые версии. [Словарь данных](../module5/data-dictionary.md).
 
 ## Сущности и атрибуты
 

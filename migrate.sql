@@ -21,4 +21,9 @@ SELECT NOT EXISTS (SELECT FROM schema_migrations WHERE version = '003_seed_data'
     \ir migrations/003_seed_data.sql
     INSERT INTO schema_migrations(version) VALUES ('003_seed_data');
 \endif
+SELECT NOT EXISTS (SELECT FROM schema_migrations WHERE version = '004_create_lab_accounts') AS pending \gset
+\if :pending
+    \ir migrations/004_create_lab_accounts.sql
+    INSERT INTO schema_migrations(version) VALUES ('004_create_lab_accounts');
+\endif
 COMMIT;

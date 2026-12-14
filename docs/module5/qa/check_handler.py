@@ -2,10 +2,14 @@
 
 import asyncio
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
+
+from psycopg import sql
+from psycopg.errors import CheckViolation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "classroom_bot"))
 import booking_store
@@ -55,5 +59,47 @@ async def check():
     )
 
 
+def check_rollback():
+    request_id = uuid.uuid4().hex
+    user_id = int(request_id[:12], 16)
+    key = uuid.uuid5(uuid.NAMESPACE_URL, f"sibcoding/max/{user_id}/{request_id}")
+    booking = {
+        "source": "max",
+        "user_id": user_id,
+        "fullname": "Проверка отката",
+        "start_datetime": "2026-12-15T12:00:00+07:00",
+        "end_datetime": "2026-12-15T13:00:00+07:00",
+        "description": "Учебная заявка",
+    }
+    # Force PostgreSQL to reject only the second write of this request.
+    with booking_store.connect() as conn:
+        conn.execute(
+            sql.SQL(
+                "ALTER TABLE booking_notifications ADD CONSTRAINT qa_reject_notification "
+                "CHECK (booking_id <> {})"
+            ).format(sql.Literal(key))
+        )
+    try:
+        try:
+            booking_store.create(booking, request_id)
+        except CheckViolation as error:
+            assert error.diag.constraint_name == "qa_reject_notification"
+        else:
+            raise AssertionError("Expected the notification insert to fail")
+        with booking_store.connect() as conn:
+            row = conn.execute(
+                """SELECT (SELECT count(*) FROM bookings WHERE id=%s),
+                          (SELECT count(*) FROM booking_notifications WHERE booking_id=%s),
+                          (SELECT count(*) FROM users WHERE platform='max' AND platform_user_id=%s)""",
+                (key, key, user_id),
+            ).fetchone()
+        assert row == (0, 0, 0), row
+        print("PASS: notification insert failed (23514); bookings=0, notifications=0, users=0.")
+    finally:
+        with booking_store.connect() as conn:
+            conn.execute("ALTER TABLE booking_notifications DROP CONSTRAINT qa_reject_notification")
+
+
 if __name__ == "__main__":
     asyncio.run(check())
+    check_rollback()

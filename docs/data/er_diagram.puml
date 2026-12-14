@@ -39,6 +39,10 @@ entity booking_notifications {
   * message : text
   * created_at : timestamptz
 }
+entity accounts {
+  * id : bigint <<PK>>
+  * balance : numeric(12,2)
+}
 entity schema_migrations {
   * version : text <<PK>>
   * applied_at : timestamptz
