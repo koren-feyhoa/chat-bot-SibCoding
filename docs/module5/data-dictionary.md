@@ -82,3 +82,14 @@ RESTRICT сохраняет заявки и историю при попытке
 | `balance` | `numeric(12,2) NOT NULL CHECK (balance >= 0)` | Точный остаток с двумя десятичными знаками. Ограничение запрещает овердрафт. |
 
 Учебные счета 1 и 2 имеют начальные остатки 1000.00 и 500.00 соответственно. Связей с бронированиями нет.
+
+### Дополнение модуля 7 — webhook_outbox
+| Столбец | Тип | Описание | Ограничения |
+|---|---|---|---|
+| id | UUID | Стабильный ID события | PK, DEFAULT gen_random_uuid() |
+| notification_id | UUID | Уведомление | FK, NOT NULL, CASCADE |
+| recipient_id | UUID | Получатель | FK users, NOT NULL, RESTRICT |
+| event_type | TEXT | booking.created / booking.status_changed | NOT NULL, CHECK |
+| delivered_at | TIMESTAMPTZ | Время подтверждённой доставки | NULL до HTTP 2xx |
+
+Уникальность пары notification_id, recipient_id исключает повторную постановку одного уведомления одному получателю.

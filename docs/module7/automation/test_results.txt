@@ -1,0 +1,18 @@
+PASS: Interface HTML
+PASS: No key -> 401
+PASS: Read key cannot create -> 403
+PASS: Booking create -> 201
+PASS: Same idempotency key -> same ID
+PASS: Exactly one booking, notification, routed webhook
+PASS: Recipient assigned to room
+PASS: Refusal RFC 9457, no side effects
+PASS: Approval via contract, fixture calendar ID
+PASS: Status notification persisted
+PASS: Repeat approval does not duplicate notification
+PASS: Webhook received after commit (signed)
+PASS: Approval recipient is booking author
+PASS: No duplicate after acknowledged delivery
+PASS: Report uses approved filter
+ALL CHECKS PASSED
+
+PASS browser: login, form, validation and retained data, creation, route, rejection, notification, date report, mobile layout, prototype

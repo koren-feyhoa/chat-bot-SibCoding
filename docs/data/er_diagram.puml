@@ -52,4 +52,13 @@ spaces ||--o{ bookings
 users ||--o{ bookings
 users ||--o{ admin_logs
 bookings ||--o{ booking_notifications
+entity webhook_outbox {
+  * id : uuid <<PK>>
+  * notification_id : uuid <<FK>>
+  * recipient_id : uuid <<FK>>
+  * event_type : text
+  delivered_at : timestamptz
+}
+booking_notifications ||--o{ webhook_outbox
+users ||--o{ webhook_outbox
 @enduml
