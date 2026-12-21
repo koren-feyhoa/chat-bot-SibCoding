@@ -1,18 +1,29 @@
-PASS: Interface HTML
-PASS: No key -> 401
-PASS: Read key cannot create -> 403
-PASS: Booking create -> 201
-PASS: Same idempotency key -> same ID
-PASS: Exactly one booking, notification, routed webhook
-PASS: Recipient assigned to room
-PASS: Refusal RFC 9457, no side effects
-PASS: Approval via contract, fixture calendar ID
-PASS: Status notification persisted
-PASS: Repeat approval does not duplicate notification
-PASS: Webhook received after commit (signed)
-PASS: Approval recipient is booking author
-PASS: No duplicate after acknowledged delivery
-PASS: Report uses approved filter
+PASS: No admin panel
+PASS: Legacy API requires key
+PASS: MAX key cannot act as Telegram
+PASS: Telegram admin preserved
+PASS: Same numeric ID on MAX is separate client
+PASS: Client cannot list approval queue
+PASS: MAX submits through HTTP
+PASS: Same request returns same booking
+PASS: One booking, notification, outbox event
+PASS: Telegram admin sees MAX booking
+PASS: Telegram client cannot see MAX private booking
+PASS: MAX client cannot decide
+PASS: Admin cannot decide in other room
+PASS: Rejection without reason yields RFC9457
+PASS: Telegram admin rejects MAX booking
+PASS: Repeat decision does not duplicate notification
+PASS: MAX sees own changed status
+PASS: Report uses assigned room
+PASS: Signed webhook delivered via correct independent receivers
+PASS: Notify assigned Telegram admin and original MAX client
+PASS: No repeated delivery after acknowledgment
+PASS: Telegram conversation menu
+PASS: Selection and retry on malformed input
+PASS: Telegram conversation submits
+PASS: MAX conversation menu
+PASS: MAX incoming webhook rejects missing secret
+PASS: MAX incoming webhook extracts trusted user
 ALL CHECKS PASSED
-
-PASS browser: login, form, validation and retained data, creation, route, rejection, notification, date report, mobile layout, prototype
+PASS browser prototype: MAX submit, Telegram decision, MAX result, report (simulation only)

@@ -34,3 +34,6 @@ docs/module4/screenshots/
 /node_modules/
 /tests/api/local.json
 ~$*.docx
+
+# Local messenger webhook receipt stores
+webhook-*.sqlite3*
