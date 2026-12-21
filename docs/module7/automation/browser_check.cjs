@@ -39,7 +39,7 @@ const shots=path.join(__dirname,"screenshots");
     const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Krasnoyarsk",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
     await page.getByLabel("С",{exact:true}).fill(day);await page.getByLabel("По",{exact:true}).fill(day);
     await page.getByRole("button",{name:"Сформировать"}).click();await shot("07-period-report");
-    await page.setViewportSize({width:390,height:844});await shot("08-mobile");
+    await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(shots,"08-mobile.png"),fullPage:false});
     assert.deepEqual(faults,[]);
     const proto=await browser.newPage({viewport:{width:1440,height:1000}});
     await proto.goto("http://127.0.0.1:8087/");
