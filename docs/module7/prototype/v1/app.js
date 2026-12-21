@@ -49,4 +49,3 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("#logout").onclick=()=>{state.key="";state.revision++;$("#shell").hidden=true;$("#login").hidden=false;$("#key").value="";closeDialog();};
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector("button");b.disabled=true;$("#login-error").textContent="";state.key=$("#key").value;try{await request("/spaces?limit=1&offset=0");$("#key").value="";$("#login").hidden=true;$("#shell").hidden=false;await loadPage("overview");}catch(err){state.key="";$("#login-error").textContent=errorText(err);}finally{b.disabled=false;}});
 if(window.prototypeApi){$("#login-form").insertAdjacentHTML("beforebegin",'<p class="feedback">Интерактивный прототип · данные вымышлены. Ключ: demo.</p>');}
-
