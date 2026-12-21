@@ -173,3 +173,17 @@ POST с тем же ключом и теми же полями возвраща�
 ### Запуск коллекции
 
 Скопируйте tests/api/environment.example.json в tests/api/local.json и укажите baseUrl, adminKey и readKey своего стенда. Для Postman импортируйте оба файла и запустите коллекцию целиком. Для командной строки выполните `npx newman run tests/api/collection.json -e tests/api/local.json`. Запросы используют ID записей, созданных на предыдущих шагах. Проверка 409 использует календарь qa-room-a.invalid из миграции 003.
+
+## Интерфейс — практическая работа №7
+Классическая разработка Flask + HTML/CSS/JS, [ADR 004](docs/module7/adr/004_interface_approach.md). Экраны: доступ по ключу, обзор, заявки и создание, карточка/решение, расписание, отчёты, журнал. [Спецификация](docs/module7/ui_spec.md), [прототип](docs/module7/prototype/v1/index.html), [протокол UX](docs/module7/prototype/usability_test.md), [автоматизация](docs/module7/automation/processes.md).
+
+Локальный учебный стенд macOS/Linux (отдельный кластер PostgreSQL, не рабочая БД):
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-api.txt
+docs/module7/automation/run_local.sh
+```
+Открыть http://127.0.0.1:8000/interface/; ключи сохранены в приватном временном каталоге, путь к нему выводится при запуске. Пример чтения ключа локально: `cat "$(cat /tmp/sib-module7-lab-dir)/admin-key"`. Для прототипа: `python3 -m http.server 8087 --directory docs/module7/prototype/v1 --bind 127.0.0.1`, затем http://127.0.0.1:8087/ (ключ demo). Прототип не обращается к PostgreSQL.
+Остановка: завершить Flask, затем `pg_ctl -D "$(cat /tmp/sib-module7-lab-dir)/data" -m fast -w stop`.
+
+Облачная/рабочая среда ещё не развёрнута. Интерфейс — доверенный операторский, не публичный кабинет студента. Уведомления проверяются локальным HTTP-приёмником; реальная интеграция с мессенджерами и Google Calendar остаётся отдельной задачей. Пользовательская проверка 3–5 участниками и повторная проверка ожидаются.

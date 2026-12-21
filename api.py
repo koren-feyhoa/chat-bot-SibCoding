@@ -181,6 +181,37 @@ def check_booking(data, old):
         raise Problem(422, "Поле не соответствует статусу.")
 
 
+@app.get("/interface/")
+def interface():
+    return send_from_directory(root / "src", "index.html")
+
+
+@app.get("/interface/<asset>")
+def interface_asset(asset):
+    if asset not in ("style.css", "app.js"):
+        raise Problem(404, "Файл отсутствует")
+    return send_from_directory(root / "src", asset)
+
+
+def enqueue_notification(conn, row, message, event_type):
+    """Persist notification and recipients atomically with the booking."""
+    notification = conn.execute(
+        "INSERT INTO booking_notifications(booking_id,message) VALUES (%s,%s) RETURNING id",
+        (row["id"], message),
+    ).fetchone()
+    if event_type == "booking.created":
+        conn.execute(
+            """INSERT INTO webhook_outbox(notification_id,recipient_id,event_type)
+               SELECT %s,id,%s FROM users WHERE role='admin' AND space_id=%s""",
+            (notification["id"], event_type, row["space_id"]),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO webhook_outbox(notification_id,recipient_id,event_type) VALUES (%s,%s,%s)",
+            (notification["id"], row["user_id"], event_type),
+        )
+
+
 def dispatch(resource, id=None):
     method = request.method.lower()
     if method == "head":
@@ -230,16 +261,20 @@ def dispatch(resource, id=None):
             )
             row = conn.execute(query, list(data.values())).fetchone()
             if resource == "bookings":
-                conn.execute(
-                    "INSERT INTO booking_notifications(booking_id,message) VALUES (%s,%s)",
-                    (id, "Новая заявка"),
-                )
+                enqueue_notification(conn, row, "Новая заявка", "booking.created")
             return jsonify(serialize(row)), 201
         assignments = sql.SQL(",").join(sql.SQL("{}=%s").format(sql.Identifier(k)) for k in data)
         row = conn.execute(
             sql.SQL("UPDATE {} SET {} WHERE id=%s RETURNING *").format(table, assignments),
             [*data.values(), id],
         ).fetchone()
+        if resource == "bookings" and old["status"] != row["status"]:
+            messages = {
+                "approved": "Заявка одобрена",
+                "rejected": "Заявка отклонена: " + (row["reject_reason"] or ""),
+                "cancelled": "Бронирование отменено",
+            }
+            enqueue_notification(conn, row, messages[row["status"]][:500], "booking.status_changed")
         return jsonify(serialize(row))
 
 
