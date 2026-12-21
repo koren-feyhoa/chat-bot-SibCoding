@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: СибКодинг — бронирование аудиторий
-  version: 1.0.0
+  version: 1.1.0
   description: Для POST передайте уникальный UUID в Idempotency-Key. Повторите тот
     же запрос с тем же ключом для безопасного повтора. Фильтры используют точное совпадение.
 servers:
@@ -10,6 +10,56 @@ servers:
 security:
 - ApiKey: []
 paths:
+  /messenger/{platform}/actions:
+    post:
+      summary: Действие пользователя доверенного бота
+      operationId: messengerAction
+      description: Ключ привязан к платформе. actor_id получен из события мессенджера, роль определяется сервером.
+      security:
+      - MessengerKey: []
+      parameters:
+      - name: platform
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [tg, max]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessengerAction'
+      responses:
+        '200':
+          description: Результат действия
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                  actor:
+                    type: object
+                  booking:
+                    $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '500':
+          $ref: '#/components/responses/E500'
   /spaces:
     get:
       summary: Список
@@ -919,11 +969,65 @@ paths:
           $ref: '#/components/responses/E500'
 components:
   securitySchemes:
+    MessengerKey:
+      type: apiKey
+      in: header
+      name: X-Messenger-Key
     ApiKey:
       type: apiKey
       in: header
       name: X-API-Key
   schemas:
+    MessengerAction:
+      type: object
+      additionalProperties: false
+      required: [actor_id, fullname, action]
+      properties:
+        actor_id:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+        fullname:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+        action:
+          type: string
+          enum: [profile, spaces, schedule, mine, pending, submit, decide, report]
+        space_id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+        status:
+          type: string
+          enum: [approved, rejected, cancelled]
+        calendar_event_id:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+        reject_reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
     Problem:
       type: object
       additionalProperties: false

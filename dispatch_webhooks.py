@@ -3,14 +3,20 @@ import hashlib
 import hmac
 import json
 import os
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.parse import urlsplit
 
 import psycopg
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
 
-def deliver(dsn, url, secret):
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def deliver(dsn, url=None, secret=None, routes=None):
     # Snapshot work, close the connection before external HTTP.
     with psycopg.connect(dsn, row_factory=dict_row) as conn:
         rows = conn.execute("""
@@ -23,6 +29,15 @@ def deliver(dsn, url, secret):
         """).fetchall()
     delivered = failed = 0
     for row in rows:
+        if routes is not None:
+            url, secret = routes.get(row["platform"], (None, None))
+        if not url or not secret:
+            failed += 1
+            continue
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "localhost")):
+            failed += 1
+            continue
         event_id = str(row["event_id"])
         body = json.dumps(row, default=str, ensure_ascii=False).encode()
         signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
@@ -32,7 +47,7 @@ def deliver(dsn, url, secret):
                 "X-Event-ID": event_id,
                 "X-Signature": signature,
             }, method="POST")
-            with urlopen(request, timeout=5) as response:
+            with build_opener(NoRedirect()).open(request, timeout=5) as response:
                 if not 200 <= response.status < 300:
                     raise RuntimeError("Webhook failed")
         except Exception:
@@ -46,7 +61,7 @@ def deliver(dsn, url, secret):
 
 if __name__ == "__main__":
     load_dotenv()
-    ok, fail = deliver(os.environ["SIBCODING_DATABASE_URL"], os.environ["WEBHOOK_URL"],
-                       os.environ["WEBHOOK_SECRET"])
+    routes = {p: (os.getenv("WEBHOOK_"+p.upper()+"_URL"), os.getenv("WEBHOOK_"+p.upper()+"_SECRET")) for p in ("tg","max")}
+    ok, fail = deliver(os.environ["SIBCODING_DATABASE_URL"], routes=routes)
     print(f"Delivered: {ok}; failed: {fail}")
     raise SystemExit(bool(fail))

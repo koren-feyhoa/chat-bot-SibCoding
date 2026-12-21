@@ -14,6 +14,7 @@ from jsonschema import Draft4Validator, FormatChecker
 from psycopg import sql
 from psycopg.rows import dict_row
 from werkzeug.exceptions import BadRequest, HTTPException
+from messenger_gateway import register
 
 load_dotenv()
 app = Flask(__name__)
@@ -181,18 +182,6 @@ def check_booking(data, old):
         raise Problem(422, "Поле не соответствует статусу.")
 
 
-@app.get("/interface/")
-def interface():
-    return send_from_directory(root / "src", "index.html")
-
-
-@app.get("/interface/<asset>")
-def interface_asset(asset):
-    if asset not in ("style.css", "app.js"):
-        raise Problem(404, "Файл отсутствует")
-    return send_from_directory(root / "src", asset)
-
-
 def enqueue_notification(conn, row, message, event_type):
     """Persist notification and recipients atomically with the booking."""
     notification = conn.execute(
@@ -278,7 +267,11 @@ def dispatch(resource, id=None):
         return jsonify(serialize(row))
 
 
+register(app, dsn, schemas, Problem, validate, serialize, check_booking, enqueue_notification)
+
 for path, operations in spec["paths"].items():
+    if path.startswith("/messenger/"):
+        continue
     resource = path.split("/")[1]
     app.add_url_rule(
         path.replace("{id}", "<id>"),
