@@ -34,3 +34,8 @@ docs/module4/screenshots/
 /node_modules/
 /tests/api/local.json
 ~$*.docx
+
+# Local module 8 evidence; PDF and screenshots stay outside version control.
+docs/module8/*.pdf
+docs/module8/screenshots/
+tmp/module8/

@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements-api.txt
+!requirements-container.txt
+!api.py
+!container_server.py
+!docs/
+!docs/api/
+!docs/api/openapi.yaml
