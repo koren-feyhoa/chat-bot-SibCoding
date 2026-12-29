@@ -1,5 +1,29 @@
 # Чат-бот бронирования СибКодинг
 
+## Контейнерный стенд и CI (модуль 8)
+
+REST API из практической №6 запускается вместе с PostgreSQL и автоматическими миграциями:
+
+```powershell
+Copy-Item .env.example .env
+# Заполнить POSTGRES_PASSWORD и два разных API-ключа в .env.
+docker compose up --build -d --wait --wait-timeout 180
+docker compose ps --all
+```
+
+API: `http://127.0.0.1:8000`; БД хранит данные в именованном томе. Полная [инструкция запуска и проверки](docs/module8/deployment_instruction.md) включает smoke-тест и проверку сохранности заявки. Контейнерный стенд запускает REST API; подключение Telegram/MAX и Google Calendar в него не входит.
+
+GitHub Actions ([workflow](.github/workflows/module8.yml)) выполняет компиляцию, Ruff, Bandit, pytest/coverage, проверку OpenAPI, сборку образа и интеграционные проверки Compose. После успеха публикует образ в GHCR при push в `main`/ветку модуля 8. Логи и образ сохраняются как artifacts. Обязательный статус для PR: `Module 8 required checks`. Секреты передаются из GitHub Actions Secrets; `.env` не коммитится и не включается в Docker context.
+
+Ручные проверки Python после установки `requirements-dev.txt`, `requirements-api.txt` и `classroom_bot/requirements.txt`:
+
+```powershell
+python -m ruff format --check api.py container_server.py classroom_bot tests ops/container_smoke.py
+python -m ruff check api.py container_server.py classroom_bot tests ops/container_smoke.py
+python -m bandit -r api.py container_server.py classroom_bot
+python -m pytest --cov=classroom_bot -q
+```
+
 Информационная система для бронирования пространства «СибКодинг» в ИКИТ СФУ студентами и сотрудниками. Telegram-бот проверяет занятость через Google Calendar, принимает заявки и предоставляет администратору функции согласования и отмены.
 
 ## Состояние и архитектура

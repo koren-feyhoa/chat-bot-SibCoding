@@ -1,0 +1,68 @@
+name: sibcoding-module8
+
+services:
+  db:
+    image: postgres:16.11-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sibcoding}
+      POSTGRES_USER: ${POSTGRES_USER:-sibcoding}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    image: postgres:16.11-bookworm
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-sibcoding}
+      PGUSER: ${POSTGRES_USER:-sibcoding}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./migrate.sql:/schema/migrate.sql:ro
+      - ./migrations:/schema/migrations:ro
+    command: [psql, -X, -v, ON_ERROR_STOP=1, -f, /schema/migrate.sql]
+    restart: "no"
+
+  app:
+    image: ${APP_IMAGE:-sibcoding-api:module8}
+    build:
+      context: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      SIBCODING_DATABASE_URL: postgresql://${POSTGRES_USER:-sibcoding}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-sibcoding}
+      API_ADMIN_KEY: ${API_ADMIN_KEY:?Set API_ADMIN_KEY in .env}
+      API_READ_KEY: ${API_READ_KEY:?Set API_READ_KEY in .env}
+      APP_ENV: ${APP_ENV:-production}
+      APP_PORT: ${APP_PORT:-8000}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:${APP_PORT:-8000}"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; r=urllib.request.Request('http://127.0.0.1:'+os.getenv('APP_PORT','8000')+'/spaces?limit=1', headers={'X-API-Key':os.environ['API_READ_KEY']}); urllib.request.urlopen(r, timeout=3).close()"
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
