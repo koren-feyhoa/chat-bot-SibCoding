@@ -6,6 +6,18 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      demonstrate_failure:
+        description: 'Intentionally fail a test to demonstrate the CI gate'
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  MODULE8_DEMO_FAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.demonstrate_failure && '1' || '0' }}
 
 permissions:
   contents: read
