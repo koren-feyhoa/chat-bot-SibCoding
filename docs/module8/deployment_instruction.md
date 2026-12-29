@@ -85,3 +85,8 @@ docker compose up -d --no-build --wait --wait-timeout 180
 
 - [Docker: порядок запуска и healthcheck](https://docs.docker.com/compose/how-tos/startup-order/).
 - [GitHub: публикация Docker images и GITHUB_TOKEN](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images).
+
+
+## Демонстрация отказа CI
+
+Обычные запуски PR и push пропускают только намеренно падающий демонстрационный тест. Для проверки блокировки откройте Actions → Module 8 → Run workflow, выберите ветку и включите `demonstrate_failure`. В этом запуске pytest должен завершиться ошибкой, публикация образа не состоится, итоговый статус будет красным. Для обычной проверки оставьте параметр выключенным. Явный `shell: bash` включает обработку ошибок в конвейерах с `tee`, поэтому ошибка проверяемой команды больше не маскируется успешной записью лога.
